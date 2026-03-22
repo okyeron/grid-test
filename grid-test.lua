@@ -39,8 +39,10 @@ local focus = { x = 0, y = 0, z = 0 }
 local tiltvals = { x = 0, y = 0, z = 0 }
 
 local pixels = {}
-local patterns = {"fade", "chase", "diagonal", "random"}
+local patterns = { "fade", "chase", "diagonal", "random" }
+local rotations = { "0", "90", "180", "270" }
 local selectedpattern = 1
+local selectedRotation = 0
 local grid_device
 local grid_w
 local grid_h
@@ -290,34 +292,37 @@ function grid_key(x, y, z)
   focus.x = x
   focus.y = y
   focus.z = z
-  yoffset = y-1
+  yoffset = y - 1
   pidx = x + (yoffset * grid_w)
-  
+
   local grid_h = grid_h
   if z > 0 then
-    if pixels[pidx]>0 then
+    if pixels[pidx] > 0 then
       grid_device:led(x, y, 0)
-      pixels[pidx]=0
-
-    else 
+      pixels[pidx] = 0
+    else
       grid_device:led(x, y, 15)
-      pixels[pidx]=15
-
-    end 
+      pixels[pidx] = 15
+    end
   end
   redraw()
 end
 
 function stopallpatterns()
-    cpattern:stop()
-    dpattern:stop()
-    rpattern:stop()
+  cpattern:stop()
+  dpattern:stop()
+  rpattern:stop()
 end
 
 -- encoder function
 function enc(n, delta)
   if n == 3 then
-    selectedpattern = util.clamp (selectedpattern + delta, 1, #patterns)
+    selectedpattern = util.clamp(selectedpattern + delta, 1, #patterns)
+  end
+
+  if n == 2 then
+    selectedRotation = util.clamp(selectedRotation + delta, 1, #rotations)
+    params:set("rotation", selectedRotation)
   end
   -- redraw screen
   redraw()
